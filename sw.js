@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'mine-pop-v2';
+const CACHE_NAME = 'mine-pop-v3';
 
 const APP_FILES = [
   './',
@@ -15,11 +15,12 @@ self.addEventListener('install', event => {
     await Promise.all(APP_FILES.map(async file => {
       try {
         const response = await fetch(file, { cache: 'reload' });
+
         if (response.ok && response.type === 'basic') {
           await cache.put(file, response);
         }
       } catch (error) {
-        console.warn('App shell cache skipped:', file, error);
+        console.warn('Cache skipped:', file, error);
       }
     }));
 
@@ -52,22 +53,27 @@ self.addEventListener('fetch', event => {
 
   event.respondWith((async () => {
     try {
-      const cached = await caches.match(request);
-      if (cached) return cached;
-
       const response = await fetch(request);
 
-      if (response.ok && response.type === 'basic' && response.status !== 206) {
+      if (
+        response.ok &&
+        response.type === 'basic' &&
+        response.status !== 206
+      ) {
         try {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(request, response.clone());
         } catch (error) {
-          console.warn('Cache write skipped:', request.url, error);
+          console.warn('Cache write skipped:', error);
         }
       }
 
       return response;
     } catch (error) {
+      const cached = await caches.match(request);
+
+      if (cached) return cached;
+
       if (request.mode === 'navigate') {
         const fallback = await caches.match('./index.html');
         if (fallback) return fallback;
