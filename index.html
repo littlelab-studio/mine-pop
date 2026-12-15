@@ -1,6 +1,23 @@
 <!doctype html>
 <html lang="ko">
 <head>
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<script>
+window.MINE_POP_CG_SDK_READY = (async function () {
+  try {
+    var sdk = window.CrazyGames && window.CrazyGames.SDK;
+    if (!sdk) return null;
+    await sdk.init();
+    if (sdk.environment === 'disabled') return null;
+    console.log('[MINE POP] CrazyGames SDK ready:', sdk.environment);
+    return sdk;
+  } catch (e) {
+    console.warn('[MINE POP] CrazyGames SDK unavailable:', e);
+    return null;
+  }
+})();
+</script>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101827">
 <meta name="description" content="MINE POP - a casual mine puzzle game. 지뢰를 피하고 POP 콤보를 이어가세요.">
@@ -25,6 +42,12 @@ header{text-align:center}.logo{font-size:29px;font-weight:950;letter-spacing:2px
 .duel-note.show{display:block}
 .duel-note b{color:#ffd166}.action{border:1px solid #ffffff25;border-radius:12px;padding:12px 8px;background:#31445f;color:#fff;font-weight:850;font-size:13px}.action.primary{background:linear-gradient(135deg,#ffd166,#f5a623);color:#342500;border:0}.restart-mini{padding:6px 9px;border-radius:10px;font-size:11px;white-space:nowrap;flex:0 0 auto}.action.active{outline:2px solid #ffd166}.action:disabled{opacity:.4}
 .help{font-size:12px;color:#b9c7d9;line-height:1.65}.help b{color:#fff}
+.privacy{margin-top:2px;background:#111d2e;border:1px solid #ffffff20;border-radius:12px;padding:10px 12px;color:#aebdd0;font-size:11px;line-height:1.6}
+.privacy summary{cursor:pointer;color:#dce7f5;font-weight:800;font-size:12px}
+.privacy h3{font-size:12px;color:#ffd166;margin:10px 0 4px}
+.privacy p{margin:5px 0}
+.privacy a{color:#ffd166}
+
 .toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.92);width:min(88%,340px);padding:19px 16px;border-radius:18px;background:linear-gradient(145deg,#294968,#17283e);border:2px solid #ffd166;box-shadow:0 12px 40px #0009;text-align:center;z-index:8;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}.toast strong{display:block;font-size:20px;color:#ffe08a;margin-bottom:6px}.toast span{font-size:13px;line-height:1.5;color:#fff}.overlay{display:none;position:fixed;inset:0;background:#08111dcc;z-index:4;align-items:center;justify-content:center;padding:24px}.overlay.show{display:flex}.modal{background:#22334d;border:1px solid #ffffff30;border-radius:20px;padding:22px;text-align:center;width:min(100%,340px)}.modal p{font-size:14px;line-height:1.6;color:#d4dfed}.level-tag{display:inline-block;background:#ffd166;color:#352600;padding:5px 12px;border-radius:20px;font-weight:900;font-size:12px;margin-bottom:5px}
 .duel-result-overlay{display:none;position:fixed;inset:0;background:#08111de8;z-index:20;align-items:center;justify-content:center;padding:24px}.duel-result-overlay.show{display:flex}.duel-result-card{width:min(100%,340px);padding:27px 20px;border-radius:22px;text-align:center;background:linear-gradient(145deg,#294968,#17283e);border:2px solid #ffd166;box-shadow:0 15px 50px #000b}.duel-result-card h2{font-size:30px;line-height:1.2;margin:0 0 10px;color:#ffe08a}.duel-result-card p{font-size:14px;line-height:1.6;color:#fff;margin:0 0 20px}/* Compact duel layout: keep the board full-size while removing nonessential vertical space */
 body.duel-view .app{gap:7px;padding:8px 10px 12px}
@@ -71,7 +94,21 @@ body.duel-view #duelArea .help{font-size:10px;line-height:1.4}
 <div class="message" id="message">숫자를 보고 지뢰를 추리해요. 깃발을 정확히 꽂거나 모든 안전 칸을 열면 클리어!</div>
 <div class="controls"><button class="action" id="flagBtn">🚩 깃발 표시 OFF</button><button class="action" id="hintBtn">💡 안전 힌트 (3)</button></div>
 <details class="panel help"><summary style="font-weight:900;color:#fff;cursor:pointer">게임 방법</summary><div style="padding-top:8px">• 안전한 칸을 눌러 숫자를 확인하고 지뢰를 추리하세요.<br>• 깃발 모드로 지뢰라고 생각하는 칸을 표시하세요.<br>• ✨ 황금 타일을 찾으면 주변 안전 타일도 열립니다.<br>• 이지 모드는 보호막 2개, 챌린지 모드는 보호막 없이 진행됩니다.<br>• 모든 안전 칸을 열거나 지뢰를 정확히 표시하면 클리어됩니다.</div></details></div>
-</main><div class="duel-result-overlay" id="duelResultOverlay" role="dialog" aria-modal="true"><div class="duel-result-card"><h2 id="duelResultTitle">🎉 YOU WIN!</h2><p id="duelResultText">You cleared all 56 safe tiles!</p><button class="action primary" id="duelResultOk" type="button">OK</button></div></div><div class="toast" id="shieldToast"><strong>🛡️ 보호막 발동!</strong><span id="shieldToastText">지뢰를 막았어요!</span></div><div class="overlay" id="overlay"><div class="modal"><h2 id="endTitle">게임 종료</h2><p id="endText"></p><button class="action primary" id="again">다음 레벨</button></div></div>
+</main>
+<details class="privacy" id="privacyNotice">
+ <summary id="privacySummary">개인정보 및 데이터 안내</summary>
+ <div id="privacyContent">
+  <h3>수집·처리되는 정보</h3>
+  <p>게임 진행을 위해 CrazyGames Data Module 또는 이 브라우저의 저장 공간에 게임 기록과 설정이 저장될 수 있습니다. 1:1 대결 이용 시 Firebase 익명 인증 식별자, 초대 코드, 방 상태 및 플레이 진행 정보가 Firebase에 처리·저장됩니다.</p>
+  <p>Google 계정 연결은 선택 사항입니다. 연결하면 Google 인증 정보와 계정 식별자가 Firebase Authentication을 통해 처리되고, 개인전 최고 기록과 완료 레벨이 여러 기기에서 동기화되도록 Firebase Firestore에 저장됩니다.</p>
+  <h3>이용 목적 및 외부 서비스</h3>
+  <p>정보는 게임 기능 제공, 대결 연결, 기록 저장·동기화 및 서비스 안정성 확인에 사용됩니다. CrazyGames SDK와 Google Firebase 등 해당 기능에 필요한 외부 서비스가 정보를 처리할 수 있으며, 각 서비스의 약관과 개인정보 처리방침이 적용됩니다.</p>
+  <h3>선택 및 보관</h3>
+  <p>Google 계정 연결 없이도 개인전과 1:1 대결을 이용할 수 있습니다. 단, 일부 기록 동기화 기능은 제한됩니다. 저장된 정보는 게임 기능 제공을 위해 각 서비스 또는 브라우저의 저장 공간에 남을 수 있으며, 보관·삭제는 해당 서비스의 정책과 설정에 따릅니다.</p>
+  <p>이 게임은 결제 정보나 정확한 위치 정보를 직접 요청하지 않습니다.</p>
+ </div>
+</details>
+<div class="duel-result-overlay"  id="duelResultOverlay" role="dialog" aria-modal="true"><div class="duel-result-card"><h2 id="duelResultTitle">🎉 YOU WIN!</h2><p id="duelResultText">You cleared all 56 safe tiles!</p><button class="action primary" id="duelResultOk" type="button">OK</button></div></div><div class="toast" id="shieldToast"><strong>🛡️ 보호막 발동!</strong><span id="shieldToastText">지뢰를 막았어요!</span></div><div class="overlay" id="overlay"><div class="modal"><h2 id="endTitle">게임 종료</h2><p id="endText"></p><button class="action primary" id="again">다음 레벨</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -79,32 +116,111 @@ body.duel-view #duelArea .help{font-size:10px;line-height:1.4}
 <script>
 // Shared Firebase handles for Solo cloud records. The duel module reuses this app/auth/db.
 (function(){
- var cfg={apiKey:'AIzaSyDgOjxc303OvejBWq4pcQUXmserWKQw-v0',authDomain:'mine-pop.firebaseapp.com',projectId:'mine-pop',storageBucket:'mine-pop.firebasestorage.app',messagingSenderId:'180359610679',appId:'1:180359610679:web:13b425f79603ac00401ab2'};
+ var cfg={apiKey:'AIzaSyDgOjxc303OvejBWq4pcQUXmserWKQw-v0',authDomain:'mine-pop.web.app',projectId:'mine-pop',storageBucket:'mine-pop.firebasestorage.app',messagingSenderId:'180359610679',appId:'1:180359610679:web:13b425f79603ac00401ab2'};
  try{if(!firebase.apps.length)firebase.initializeApp(cfg);window.MINE_POP_FB={auth:firebase.auth(),db:firebase.firestore(),provider:new firebase.auth.GoogleAuthProvider()};}
  catch(e){console.error('[MINE POP shared Firebase]',e);window.MINE_POP_FB={error:e};}
 })();
 </script>
 <script>
-(function(){
+(async function(){
 'use strict';
-var language='ko';
+
+var cgSdk = await (window.MINE_POP_CG_SDK_READY || Promise.resolve(null));
+var cgData = cgSdk &&
+  (cgSdk.environment === 'crazygames' || cgSdk.environment === 'local') &&
+  cgSdk.data &&
+  typeof cgSdk.data.getItem === 'function' &&
+  typeof cgSdk.data.setItem === 'function'
+  ? cgSdk.data : null;
+
+window.MINE_POP_CG_DATA_ACTIVE = !!cgData;
+
+var cgGameplayActive = false;
+function cgGameplayStart(){
+  if(!cgSdk || !cgSdk.game || cgGameplayActive) return;
+  try {
+    cgSdk.game.gameplayStart();
+    cgGameplayActive = true;
+  } catch(e) {
+    console.warn('[MINE POP] gameplayStart failed:', e);
+  }
+}
+function cgGameplayStop(){
+  if(!cgSdk || !cgSdk.game || !cgGameplayActive) return;
+  try {
+    cgSdk.game.gameplayStop();
+    cgGameplayActive = false;
+  } catch(e) {
+    console.warn('[MINE POP] gameplayStop failed:', e);
+  }
+}
+
+function soloGetItem(key){
+  return cgData ? cgData.getItem(key) : localStorage.getItem(key);
+}
+function soloSetItem(key, value){
+  if(cgData) cgData.setItem(key, value);
+  else localStorage.setItem(key, value);
+}
+
+// 기존 CrazyGames 도메인의 Solo 저장 데이터가 있으면 한 번 이전
+if(cgData){
+  [
+    'minePopBest',
+    'minePopBest:easy',
+    'minePopBest:challenge',
+    'minePopCompletedLevelV1:easy',
+    'minePopCompletedLevelV1:challenge',
+    'minePopStateV2:easy',
+    'minePopStateV2:challenge',
+    'minePopStateV1'
+  ].forEach(function(key){
+    try{
+      if(cgData.getItem(key) === null){
+        var oldValue = localStorage.getItem(key);
+        if(oldValue !== null) cgData.setItem(key, oldValue);
+      }
+    }catch(e){
+      console.warn('[MINE POP] 기존 저장 데이터 이전 실패:', key, e);
+    }
+  });
+}
+
+var language='en';
 var words={
- ko:{subtitle:'모드를 선택하고 추리 실력을 시험해 보세요!',record:'🏆 최고 기록 {n}점',googleConnect:'Google 계정 연결',googleConnected:'Google 계정 연결됨 · Solo 기록 동기화',googleLocal:'Solo 기록은 현재 기기에 저장 중이에요',googlePrompt:'Google 계정을 연결하면 다른 기기에서도 기록을 볼 수 있어요',googleFirebaseError:'Firebase 연결을 확인할 수 없어요',googleLinkSuccess:'Google 계정 연결 완료',googleLinkError:'연결 실패: {error}',googleAccountConflict:'이미 다른 계정에 연결된 Google 계정이에요.',solo:'🎮 혼자 하기',duel:'⚔️ 1:1 대결',duelTitle:'⚔️ 1:1 대결',duelText:'친구와 같은 지뢰판에서 대결하고, 먼저 모든 안전 칸을 열어보세요!',duelWait:'방을 만들거나 초대 코드로 참가해 친구와 대결할 수 있어요.',score:'점수',mines:'남은 지뢰',shields:'보호막',hints:'힌트',easy:'🛡️ 이지 모드',challenge:'🔥 챌린지 모드',newGame:'↻ 새 게임',first:'첫 칸은 안전해요. 편하게 눌러보세요!',level:'LEVEL {level} · 지뢰 {n}개',flagOff:'🚩 깃발 표시 OFF',flagOn:'🚩 깃발 표시 ON',hintBtn:'💡 안전 힌트 ({n})',how:'게임 방법',rules:'• 안전한 칸을 눌러 숫자를 확인하고 지뢰를 추리하세요.<br>• 깃발 모드로 지뢰라고 생각하는 칸을 표시하세요.<br>• ✨ 황금 타일을 찾으면 주변 안전 타일도 열립니다.<br>• 이지 모드는 보호막 2개, 챌린지 모드는 보호막 없이 진행됩니다.<br>• 모든 안전 칸을 열거나 지뢰를 정확히 표시하면 클리어됩니다.',
+ ko:{subtitle:'모드를 선택하고 추리 실력을 시험해 보세요!',record:'🏆 최고 기록 {n}점',googleConnect:'Google 계정 연결',googleConnected:'Google 계정 연결됨 · Solo 기록 동기화',googleLocal:'Solo 기록은 현재 기기에 저장 중이에요',googlePrompt:'Google 계정을 연결하면 다른 기기에서도 기록을 볼 수 있어요',googleFirebaseError:'Firebase 연결을 확인할 수 없어요',googleLinkSuccess:'Google 계정 연결 완료',googleLinkError:'연결 실패: {error}',googleNetworkError:'인터넷 연결을 확인한 후 다시 시도해 주세요.',googleTooManyRequests:'로그인 요청이 많습니다. 잠시 후 다시 시도해 주세요.',googleLoginCancelled:'로그인이 취소되었습니다. 다시 시도할 수 있습니다.',googleDomainError:'인증 도메인 설정을 확인해야 합니다.',googleProviderDisabled:'현재 Google 로그인을 사용할 수 없습니다.',googleAccountConflict:'이미 다른 계정에 연결된 Google 계정이에요.',solo:'🎮 혼자 하기',duel:'⚔️ 1:1 대결',duelTitle:'⚔️ 1:1 대결',duelText:'친구와 같은 지뢰판에서 대결하고, 먼저 모든 안전 칸을 열어보세요!',duelWait:'방을 만들거나 초대 코드로 참가해 친구와 대결할 수 있어요.',score:'점수',mines:'남은 지뢰',shields:'보호막',hints:'힌트',easy:'🛡️ 이지 모드',challenge:'🔥 챌린지 모드',newGame:'↻ 새 게임',first:'첫 칸은 안전해요. 편하게 눌러보세요!',level:'LEVEL {level} · 지뢰 {n}개',flagOff:'🚩 깃발 표시 OFF',flagOn:'🚩 깃발 표시 ON',hintBtn:'💡 안전 힌트 ({n})',how:'게임 방법',rules:'• 안전한 칸을 눌러 숫자를 확인하고 지뢰를 추리하세요.<br>• 깃발 모드로 지뢰라고 생각하는 칸을 표시하세요.<br>• ✨ 황금 타일을 찾으면 주변 안전 타일도 열립니다.<br>• 이지 모드는 보호막 2개, 챌린지 모드는 보호막 없이 진행됩니다.<br>• 모든 안전 칸을 열거나 지뢰를 정확히 표시하면 클리어됩니다.',
   shieldTitle:'🛡️ 보호막 발동!',shieldText:'지뢰 1개를 막았어요! 남은 보호막 {n}개',statusEasy:'이지',statusChallenge:'챌린지',statusLine:'{mode} · 깃발 {flags}개 · 남은 지뢰 {mines}개 · 콤보 {combo} (최고 {best})',
   msgStart:'첫 칸은 안전해요. 안전 칸을 열고 지뢰를 찾아보세요!',msgFlag:'깃발 모드예요. 지뢰라고 확신하는 칸에 표시하세요.',msgOpen:'열기 모드예요. 안전한 칸을 눌러보세요.',msgShield:'🛡️ 보호막 발동! 지뢰 1개 제거! 남은 지뢰 {n}개',msgMega:'💎 MEGA POP!! +500점 · 주변 안전 타일 {n}개 연쇄 오픈!',msgGold:'✨ GOLD POP! +100점 · 주변 안전 타일 {n}개 연쇄 오픈!',msgChain:'안전 구역 연쇄 오픈! {combo}콤보 · 점수 배수 x{mult}',msgNumber:'숫자 {num} · {combo}콤보! 추가 점수 +{gain}',msgWrong:'거의 다 왔어요! 빨간 테두리 깃발 {n}개는 안전한 칸이에요. 깃발 모드로 해제해 주세요.',
   winTitle:'🎉 LEVEL {n} 클리어!',loseChallenge:'💥 지뢰를 밟았어요! 챌린지 실패',loseEasy:'💥 보호막을 모두 사용했어요',levelSuccess:'LEVEL {n} 성공',finalScore:'이번 판 획득 점수 {n}점!',bestRecord:'🏆 보존된 최고 기록 {n}점',newRecord:'🎉 최고 기록 갱신!',nextText:'다음 레벨은 지뢰가 {n}개예요.',challengeRetry:'챌린지 모드는 보호막 없이 진행돼요. 다시 도전해봐요.',easyRetry:'보호막을 모두 사용했어요. 같은 레벨에 다시 도전해봐요.',next:'다음 레벨 도전',retry:'다시 도전',gameOver:'게임 종료',none:'없음',easyIntro:'이지 모드: 보호막 2개로 편하게 연습해요.',challengeIntro:'챌린지 모드: 보호막이 없어요. 한 번의 실수도 허용되지 않아요!',safe:'안전 힌트',mineUnit:'개'},
- en:{subtitle:'Choose a mode and test your puzzle skills!',record:'🏆 Best: {n} pts',solo:'🎮 Solo',duel:'⚔️ 1 vs 1',duelTitle:'⚔️ 1 vs 1 Duel',duelText:'Compete with a friend on the same minefield. Be the first to open all safe tiles!',duelWait:'Create a room or join with an invite code to play against a friend.',score:'Score',mines:'Mines left',shields:'Shields',hints:'Hints',easy:'🛡️ Easy',challenge:'🔥 Challenge',newGame:'↻ New Game',googleConnect:'Connect Google Account',googleConnected:'Google account connected · Solo records synced',googleLocal:'Solo records are saved on this device',googlePrompt:'Connect Google to access records on other devices',googleFirebaseError:'Unable to connect to Firebase',googleLinkSuccess:'Google account connected',googleLinkError:'Connection failed: {error}',googleAccountConflict:'This Google account is already linked to another account.',how:'How to Play',rules:'• Tap safe tiles to reveal numbers and deduce where mines are.<br>• Turn on Flag Mode to mark suspected mines.<br>• ✨ Gold tiles also open nearby safe tiles.<br>• Easy mode gives you 2 shields. Challenge mode has no shields.<br>• Clear the board by opening every safe tile or correctly flagging all mines.',
+ en:{level:'LEVEL {level} · {n} MINES',subtitle:'Choose a mode and test your puzzle skills!',record:'🏆 Best: {n} pts',solo:'🎮 Solo',duel:'⚔️ 1 vs 1',duelTitle:'⚔️ 1 vs 1 Duel',duelText:'Compete with a friend on the same minefield. Be the first to open all safe tiles!',duelWait:'Create a room or join with an invite code to play against a friend.',score:'Score',mines:'Mines left',shields:'Shields',hints:'Hints',easy:'🛡️ Easy',challenge:'🔥 Challenge',newGame:'↻ New Game',googleConnect:'Connect Google Account',googleConnected:'Google account connected · Solo records synced',googleLocal:'Solo records are saved on this device',googlePrompt:'Connect Google to access records on other devices',googleFirebaseError:'Unable to connect to Firebase',googleLinkSuccess:'Google account connected',googleLinkError:'Connection failed: {error}',googleNetworkError:'Check your internet connection and try again.',googleTooManyRequests:'Too many login attempts. Please try again later.',googleLoginCancelled:'Sign-in was cancelled. You can try again.',googleDomainError:'The authentication domain configuration needs to be checked.',googleProviderDisabled:'Google sign-in is currently unavailable.',googleAccountConflict:'This Google account is already linked to another account.',flagOff:'🚩 Flag Mode OFF',flagOn:'🚩 Flag Mode ON',hintBtn:'💡 Safe Hint ({n})',how:'How to Play',rules:'• Tap safe tiles to reveal numbers and deduce where mines are.<br>• Turn on Flag Mode to mark suspected mines.<br>• ✨ Gold tiles also open nearby safe tiles.<br>• Easy mode gives you 2 shields. Challenge mode has no shields.<br>• Clear the board by opening every safe tile or correctly flagging all mines.',
   shieldTitle:'🛡️ Shield activated!',shieldText:'A mine was blocked! {n} shield(s) left',statusEasy:'Easy',statusChallenge:'Challenge',statusLine:'{mode} · {flags} flags · {mines} mines left · Combo {combo} (Best {best})',
   msgStart:'Your first tap is safe. Open safe tiles and find the mines!',msgFlag:'Flag Mode is on. Mark tiles you believe contain mines.',msgOpen:'Open Mode is on. Tap a tile you think is safe.',msgShield:'🛡️ Shield activated! One mine removed. {n} mines left',msgMega:'💎 MEGA POP!! +500 pts · {n} nearby safe tiles opened!',msgGold:'✨ GOLD POP! +100 pts · {n} nearby safe tiles opened!',msgChain:'Safe area cleared! {combo} combo · Score multiplier x{mult}',msgNumber:'Number {num} · {combo} combo! Bonus +{gain} pts',msgWrong:'Almost there! {n} flags are marking safe tiles. Turn on Flag Mode and remove them.',
   winTitle:'🎉 LEVEL {n} CLEARED!',loseChallenge:'💥 Mine hit! Challenge failed',loseEasy:'💥 Out of shields',levelSuccess:'LEVEL {n} complete',finalScore:'Score earned this run: {n} pts!',bestRecord:'🏆 Saved best: {n} pts',newRecord:'🎉 New personal best!',nextText:'Next level has {n} mines.',challengeRetry:'Challenge mode has no shields. Give it another try!',easyRetry:'You used all your shields. Try this level again!',next:'Play Next Level',retry:'Try Again',gameOver:'Game Over',none:'None',easyIntro:'Easy mode: Practice with 2 shields.',challengeIntro:'Challenge mode: No shields. One mistake ends the run!',safe:'Safe Hint',mineUnit:''}
 };
 function tr(key,vars){var value=(words[language]||words.ko)[key]||words.ko[key]||key;return value.replace(/\{(\w+)\}/g,function(_,k){return vars&&vars[k]!==undefined?vars[k]:'';});}
+function updateMinePopPrivacyNotice(){
+ var summary=el('privacySummary'),content=el('privacyContent');
+ if(!summary||!content)return;
+ if(language==='en'){
+  summary.textContent='Privacy & Data Notice';
+  content.innerHTML='<h3>Information processed</h3><p>Game progress and settings may be stored using the CrazyGames Data Module or this browser’s storage. When you play a 1 vs 1 duel, Firebase processes and stores an anonymous authentication identifier, invite code, room status and gameplay progress.</p><p>Connecting a Google account is optional. If you choose to connect, Google authentication information and your account identifier are processed through Firebase Authentication. Your solo best scores and completed levels are stored in Firebase Firestore so they can be synced across devices.</p><h3>Purposes and service providers</h3><p>Information is used to provide game features, connect duels, save and sync records, and help maintain service reliability. CrazyGames SDK and Google Firebase may process information needed for these features. Their respective terms and privacy policies also apply.</p><h3>Your choices and retention</h3><p>You can play Solo and 1 vs 1 without connecting Google, but some record-sync features will be unavailable. Stored information may remain in the relevant service or browser storage to provide game features; retention and deletion are subject to those services’ policies and settings.</p><p>This game does not directly request payment information or precise location data.</p>';
+ }else{
+  summary.textContent='개인정보 및 데이터 안내';
+  content.innerHTML='<h3>수집·처리되는 정보</h3><p>게임 진행을 위해 CrazyGames Data Module 또는 이 브라우저의 저장 공간에 게임 기록과 설정이 저장될 수 있습니다. 1:1 대결 이용 시 Firebase 익명 인증 식별자, 초대 코드, 방 상태 및 플레이 진행 정보가 Firebase에 처리·저장됩니다.</p><p>Google 계정 연결은 선택 사항입니다. 연결하면 Google 인증 정보와 계정 식별자가 Firebase Authentication을 통해 처리되고, 개인전 최고 기록과 완료 레벨이 여러 기기에서 동기화되도록 Firebase Firestore에 저장됩니다.</p><h3>이용 목적 및 외부 서비스</h3><p>정보는 게임 기능 제공, 대결 연결, 기록 저장·동기화 및 서비스 안정성 확인에 사용됩니다. CrazyGames SDK와 Google Firebase 등 해당 기능에 필요한 외부 서비스가 정보를 처리할 수 있으며, 각 서비스의 약관과 개인정보 처리방침이 적용됩니다.</p><h3>선택 및 보관</h3><p>Google 계정 연결 없이도 개인전과 1:1 대결을 이용할 수 있습니다. 단, 일부 기록 동기화 기능은 제한됩니다. 저장된 정보는 게임 기능 제공을 위해 각 서비스 또는 브라우저의 저장 공간에 남을 수 있으며, 보관·삭제는 해당 서비스의 정책과 설정에 따릅니다.</p><p>이 게임은 결제 정보나 정확한 위치 정보를 직접 요청하지 않습니다.</p>';
+ }
+}
+window.updateMinePopPrivacyNotice=updateMinePopPrivacyNotice;
 function applyLanguage(){document.documentElement.lang=language;window.MINE_POP_LANGUAGE=language;document.title='MINE POP';var meta=document.querySelector('meta[name=description]');if(meta)meta.content=language==='en'?'MINE POP - A fun mine puzzle game. Avoid mines and build POP combos.':'MINE POP - a casual mine puzzle game. 지뢰를 피하고 POP 콤보를 이어가세요.';el('subtitle').textContent=tr('subtitle');el('soloTab').textContent=tr('solo');el('duelTab').textContent=tr('duel');el('duelNote').innerHTML='<b>'+tr('duelTitle')+'</b><br>'+tr('duelText')+'<br>'+tr('duelWait');el('langBtn').textContent=language==='ko'?'🌐 English':'🌐 한국어';
  el('restart').textContent=tr('newGame');
  el('restart').setAttribute('aria-label',tr('newGame'));
- el('restart').title=tr('newGame');el('easyMode').textContent=tr('easy');el('challengeMode').textContent=tr('challenge');el('restart').textContent=tr('newGame');document.querySelector('#soloStats .stat:nth-child(1) span').textContent=tr('score');document.querySelector('#soloStats .stat:nth-child(2) span').textContent=tr('mines');document.querySelector('#soloStats .stat:nth-child(3) span').textContent=tr('shields');document.querySelector('#soloStats .stat:nth-child(4) span').textContent=tr('hints');document.querySelector('.help summary').textContent=tr('how');document.querySelector('.help div').innerHTML=tr('rules');el('shieldToast').querySelector('strong').textContent=tr('shieldTitle');el('endTitle').textContent=tr('gameOver');update();if(!ended){message(!started?tr('msgStart'):tr(flagMode?'msgFlag':'msgOpen'));}var googleBtn=el('googleLinkBtn'),googleStatus=el('soloAccountStatus');if(googleBtn)googleBtn.textContent=tr('googleConnect');if(googleStatus){var currentUser=window.MINE_POP_FB&&window.MINE_POP_FB.auth&&window.MINE_POP_FB.auth.currentUser;googleStatus.textContent=currentUser&&!currentUser.isAnonymous?tr('googleConnected'):(currentUser?tr('googlePrompt'):tr('googleLocal'));}window.dispatchEvent(new Event('minepop-language-change'));}
+ el('restart').title=tr('newGame');el('easyMode').textContent=tr('easy');el('challengeMode').textContent=tr('challenge');el('restart').textContent=tr('newGame');document.querySelector('#soloStats .stat:nth-child(1) span').textContent=tr('score');document.querySelector('#soloStats .stat:nth-child(2) span').textContent=tr('mines');document.querySelector('#soloStats .stat:nth-child(3) span').textContent=tr('shields');document.querySelector('#soloStats .stat:nth-child(4) span').textContent=tr('hints');document.querySelector('.help summary').textContent=tr('how');document.querySelector('.help div').innerHTML=tr('rules');el('shieldToast').querySelector('strong').textContent=tr('shieldTitle');el('endTitle').textContent=tr('gameOver');update();if(!ended){message(!started?tr('msgStart'):tr(flagMode?'msgFlag':'msgOpen'));}var googleBtn=el('googleLinkBtn'),googleStatus=el('soloAccountStatus');if(googleBtn)googleBtn.textContent=tr('googleConnect');if(googleStatus){var currentUser=window.MINE_POP_FB&&window.MINE_POP_FB.auth&&window.MINE_POP_FB.auth.currentUser;googleStatus.textContent=currentUser&&!currentUser.isAnonymous?tr('googleConnected'):(currentUser?tr('googlePrompt'):tr('googleLocal'));}updateMinePopPrivacyNotice();window.dispatchEvent(new Event('minepop-language-change'));}
 
-try{language=localStorage.getItem('minePopLanguage')||((navigator.language||'ko').toLowerCase().startsWith('en')?'en':'ko');}catch(e){language=((navigator.language||'ko').toLowerCase().startsWith('en')?'en':'ko');}
+try{
+  var savedLanguage = localStorage.getItem('minePopLanguage');
+  language = savedLanguage || (cgSdk && cgSdk.environment === 'crazygames' ? 'en' : ((navigator.language||'ko').toLowerCase().startsWith('en')?'en':'ko'));
+}catch(e){
+  language = cgSdk && cgSdk.environment === 'crazygames' ? 'en' : ((navigator.language||'ko').toLowerCase().startsWith('en')?'en':'ko');
+}
 var SIZE=64, INITIAL_MINES=8, GOLD_COUNT=3, level=1, record=0, mode='easy';
 var cells=[], started=false, ended=false, won=false, flagMode=false, score=0, flags=0, lives=2, hints=3, hinted=-1, mineTotal=INITIAL_MINES, combo=0, bestCombo=0;
 function el(id){return document.getElementById(id);}
@@ -118,29 +234,43 @@ duelTab.addEventListener('click',function(){document.body.classList.add('duel-vi
 var board=el('board');
 el('langBtn').addEventListener('click',function(){language=language==='ko'?'en':'ko';try{localStorage.setItem('minePopLanguage',language);}catch(e){}applyLanguage();});
 var soloBest={easy:0,challenge:0},soloCloudWrites={easy:Promise.resolve(),challenge:Promise.resolve()},soloCloudReady=false,recordBeatenThisRun=false;
-try{record=Number(localStorage.getItem('minePopBest')||0)||0;soloBest.easy=Number(localStorage.getItem('minePopBest:easy')||record)||0;soloBest.challenge=Number(localStorage.getItem('minePopBest:challenge')||0)||0;}catch(e){record=0;}
+try{record=Number(soloGetItem('minePopBest')||0)||0;soloBest.easy=Number(soloGetItem('minePopBest:easy')||record)||0;soloBest.challenge=Number(soloGetItem('minePopBest:challenge')||0)||0;}catch(e){record=0;}
 record=soloBest[mode]||0;
-function saveRecord(){var old=Number(soloBest[mode]||0);if(score>old){recordBeatenThisRun=true;soloBest[mode]=score;record=score;try{localStorage.setItem('minePopBest:'+mode,String(score));localStorage.setItem('minePopBest',String(Math.max(soloBest.easy,soloBest.challenge)));}catch(e){}if(soloCloudReady)saveSoloCloud(mode);}}
+function saveRecord(){var old=Number(soloBest[mode]||0);if(score>old){recordBeatenThisRun=true;soloBest[mode]=score;record=score;try{soloSetItem('minePopBest:'+mode,String(score));soloSetItem('minePopBest',String(Math.max(soloBest.easy,soloBest.challenge)));}catch(e){}if(soloCloudReady)saveSoloCloud(mode);}}
 var SOLO_SAVE_KEY='minePopStateV2:';
 function completedLevelKey(whichMode){return 'minePopCompletedLevelV1:'+whichMode;}
-function getCompletedLevel(whichMode){try{return Math.max(0,Math.min(100,Number(localStorage.getItem(completedLevelKey(whichMode)))||0));}catch(e){return 0;}}
-function saveCompletedLevel(whichMode,cleared){try{var old=getCompletedLevel(whichMode);if(cleared>old)localStorage.setItem(completedLevelKey(whichMode),String(Math.min(100,cleared)));}catch(e){console.warn('[MINE POP] 완료 라운드 저장 실패:',e);}}
+function getCompletedLevel(whichMode){try{return Math.max(0,Math.min(100,Number(soloGetItem(completedLevelKey(whichMode)))||0));}catch(e){return 0;}}
+function saveCompletedLevel(whichMode,cleared){try{var old=getCompletedLevel(whichMode);if(cleared>old)soloSetItem(completedLevelKey(whichMode),String(Math.min(100,cleared)));}catch(e){console.warn('[MINE POP] 완료 라운드 저장 실패:',e);}}
 function soloCloudDoc(whichMode){var fb=window.MINE_POP_FB;if(!fb||!fb.auth||!fb.auth.currentUser||fb.auth.currentUser.isAnonymous||!fb.db)return null;return fb.db.collection('users').doc(fb.auth.currentUser.uid).collection('soloRecords').doc(whichMode);}
-function saveSoloCloud(whichMode){if(!['easy','challenge'].includes(whichMode))return;soloCloudWrites[whichMode]=soloCloudWrites[whichMode].catch(function(){}).then(function(){var ref=soloCloudDoc(whichMode);if(!ref)return;var data={mode:whichMode,bestScore:Number(soloBest[whichMode]||0),completedLevel:getCompletedLevel(whichMode),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};return ref.set(data,{merge:true});}).catch(function(e){console.warn('[MINE POP] Solo 클라우드 저장 실패:',e);});return soloCloudWrites[whichMode];}
-function loadSoloCloud(){var fb=window.MINE_POP_FB;if(!fb||!fb.auth||!fb.auth.currentUser||fb.auth.currentUser.isAnonymous||!fb.db)return;soloCloudReady=false;Promise.all(['easy','challenge'].map(function(m){var ref=soloCloudDoc(m);if(!ref)return Promise.resolve();return ref.get().then(function(snap){if(!snap.exists)return;var d=snap.data()||{},best=Math.max(0,Number(d.bestScore)||0),completed=Math.max(0,Math.min(100,Number(d.completedLevel)||0));if(best>soloBest[m]){soloBest[m]=best;try{localStorage.setItem('minePopBest:'+m,String(best));}catch(e){}}if(completed>getCompletedLevel(m))saveCompletedLevel(m,completed);}).catch(function(e){console.warn('[MINE POP] Solo 클라우드 불러오기 실패:',e);});})).then(function(){record=soloBest[mode]||0;soloCloudReady=true;el('record').textContent=tr('record',{n:record});var st=el('soloAccountStatus');if(st)st.textContent='Google 계정 연결됨 · Solo 기록 동기화';return Promise.all(['easy','challenge'].map(saveSoloCloud));}).catch(function(e){console.warn('[MINE POP] Solo 기록 병합/동기화 실패:',e);});}
-function setupSoloAccount(){var fb=window.MINE_POP_FB,btn=el('googleLinkBtn'),st=el('soloAccountStatus');if(!fb||!fb.auth){if(st)st.textContent=tr('googleFirebaseError');return;}var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);fb.auth.getRedirectResult().then(function(result){if(result&&result.user&&!result.user.isAnonymous){if(st)st.textContent=tr('googleLinkSuccess');loadSoloCloud();}}).catch(function(e){console.error('[MINE POP Google redirect result]',e);if(st)st.textContent=tr('googleLinkError',{error:e.message||e.code||'Unknown error'});});fb.auth.onAuthStateChanged(function(user){if(user&&!user.isAnonymous){if(btn)btn.style.display='none';if(st)st.textContent=tr('googleConnected');loadSoloCloud();}else{if(btn)btn.style.display='inline-block';if(st)st.textContent=user?tr('googlePrompt'):tr('googleLocal');}});if(btn)btn.addEventListener('click',async function(){try{btn.disabled=true;var user=fb.auth.currentUser;if(isMobile){if(user&&user.isAnonymous){await user.linkWithRedirect(fb.provider);}else if(!user){await fb.auth.signInWithRedirect(fb.provider);}else{if(st)st.textContent=tr('googleConnected');}}else{if(user&&user.isAnonymous){await user.linkWithPopup(fb.provider);}else if(!user){await fb.auth.signInWithPopup(fb.provider);}else if(!user.isAnonymous){if(st)st.textContent=tr('googleConnected');}}if(fb.auth.currentUser&&!fb.auth.currentUser.isAnonymous){if(st)st.textContent=tr('googleLinkSuccess');loadSoloCloud();}}catch(e){console.error('[MINE POP Google link]',e);if(st)st.textContent=e.code==='auth/credential-already-in-use'?tr('googleAccountConflict'):tr('googleLinkError',{error:e.message||e.code||'Unknown error'});}finally{btn.disabled=false;}});} 
+function saveSoloCloud(whichMode){if(cgData||!['easy','challenge'].includes(whichMode))return;soloCloudWrites[whichMode]=soloCloudWrites[whichMode].catch(function(){}).then(function(){var ref=soloCloudDoc(whichMode);if(!ref)return;var data={mode:whichMode,bestScore:Number(soloBest[whichMode]||0),completedLevel:getCompletedLevel(whichMode),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};return ref.set(data,{merge:true});}).catch(function(e){console.warn('[MINE POP] Solo 클라우드 저장 실패:',e);});return soloCloudWrites[whichMode];}
+function loadSoloCloud(){var fb=window.MINE_POP_FB;if(!fb||!fb.auth||!fb.auth.currentUser||fb.auth.currentUser.isAnonymous||!fb.db)return;soloCloudReady=false;Promise.all(['easy','challenge'].map(function(m){var ref=soloCloudDoc(m);if(!ref)return Promise.resolve();return ref.get().then(function(snap){if(!snap.exists)return;var d=snap.data()||{},best=Math.max(0,Number(d.bestScore)||0),completed=Math.max(0,Math.min(100,Number(d.completedLevel)||0));if(best>soloBest[m]){soloBest[m]=best;try{soloSetItem('minePopBest:'+m,String(best));}catch(e){}}if(completed>getCompletedLevel(m))saveCompletedLevel(m,completed);}).catch(function(e){console.warn('[MINE POP] Solo 클라우드 불러오기 실패:',e);});})).then(function(){record=soloBest[mode]||0;soloCloudReady=true;el('record').textContent=tr('record',{n:record});var st=el('soloAccountStatus');if(st)st.textContent='Google 계정 연결됨 · Solo 기록 동기화';return Promise.all(['easy','challenge'].map(saveSoloCloud));}).catch(function(e){console.warn('[MINE POP] Solo 기록 병합/동기화 실패:',e);});}
+function googleAuthErrorText(e){
+  var code=e&&e.code?e.code:'';
+  var messages={
+    'auth/credential-already-in-use':'googleAccountConflict',
+    'auth/account-exists-with-different-credential':'googleAccountConflict',
+    'auth/network-request-failed':'googleNetworkError',
+    'auth/too-many-requests':'googleTooManyRequests',
+    'auth/popup-closed-by-user':'googleLoginCancelled',
+    'auth/cancelled-popup-request':'googleLoginCancelled',
+    'auth/unauthorized-domain':'googleDomainError',
+    'auth/operation-not-allowed':'googleProviderDisabled'
+  };
+  return messages[code]?tr(messages[code]):tr('googleLinkError',{error:code||((e&&e.message)||'Unknown error')});
+}
+function setupSoloAccount(){var fb=window.MINE_POP_FB,btn=el('googleLinkBtn'),st=el('soloAccountStatus');if(cgData){if(btn)btn.style.display='none';if(st)st.textContent='CrazyGames 계정 저장 사용 중';return;}if(!fb||!fb.auth){if(st)st.textContent=tr('googleFirebaseError');return;}var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);fb.auth.getRedirectResult().then(function(result){if(result&&result.user&&!result.user.isAnonymous){if(st)st.textContent=tr('googleLinkSuccess');loadSoloCloud();}}).catch(function(e){console.error('[MINE POP Google redirect result]',e);if(st)st.textContent=googleAuthErrorText(e);});fb.auth.onAuthStateChanged(function(user){if(user&&!user.isAnonymous){if(btn)btn.style.display='none';if(st)st.textContent=tr('googleConnected');loadSoloCloud();}else{if(btn)btn.style.display='inline-block';if(st)st.textContent=user?tr('googlePrompt'):tr('googleLocal');}});if(btn)btn.addEventListener('click',async function(){try{btn.disabled=true;var user=fb.auth.currentUser;if(isMobile){if(user&&user.isAnonymous){await user.linkWithRedirect(fb.provider);}else if(!user){await fb.auth.signInWithRedirect(fb.provider);}else{if(st)st.textContent=tr('googleConnected');}}else{if(user&&user.isAnonymous){await user.linkWithPopup(fb.provider);}else if(!user){await fb.auth.signInWithPopup(fb.provider);}else if(!user.isAnonymous){if(st)st.textContent=tr('googleConnected');}}if(fb.auth.currentUser&&!fb.auth.currentUser.isAnonymous){if(st)st.textContent=tr('googleLinkSuccess');loadSoloCloud();}}catch(e){console.error('[MINE POP Google link]',e);if(st)st.textContent=googleAuthErrorText(e);}finally{btn.disabled=false;}});} 
 
 function saveSoloState(){
  try{
   var state={version:1,savedAt:Date.now(),level:level,mode:mode,cells:cells,started:started,ended:ended,won:won,flagMode:flagMode,score:score,flags:flags,lives:lives,hints:hints,hinted:hinted,mineTotal:mineTotal,combo:combo,bestCombo:bestCombo};
-  localStorage.setItem(SOLO_SAVE_KEY+mode,JSON.stringify(state));
+  soloSetItem(SOLO_SAVE_KEY+mode,JSON.stringify(state));
  }catch(e){console.warn('[MINE POP] 진행 상황 저장 실패:',e);}
 }
 function restoreSoloState(requestedMode){
  try{
   requestedMode=requestedMode||mode;
-  var raw=localStorage.getItem(SOLO_SAVE_KEY+requestedMode);
-  if(!raw){var legacy=localStorage.getItem('minePopStateV1');if(legacy){var legacyState=JSON.parse(legacy);if(legacyState&&legacyState.mode===requestedMode){raw=legacy;localStorage.setItem(SOLO_SAVE_KEY+requestedMode,legacy);}}}
+  var raw=soloGetItem(SOLO_SAVE_KEY+requestedMode);
+  if(!raw){var legacy=soloGetItem('minePopStateV1');if(legacy){var legacyState=JSON.parse(legacy);if(legacyState&&legacyState.mode===requestedMode){raw=legacy;soloSetItem(SOLO_SAVE_KEY+requestedMode,legacy);}}}
   if(!raw)return false;
   var s=JSON.parse(raw);
   if(!s||s.version!==1||!Array.isArray(s.cells)||s.cells.length!==SIZE||s.mode!==requestedMode||!['easy','challenge'].includes(s.mode))return false;
@@ -159,7 +289,7 @@ function message(t,pop){el('message').textContent=t;el('message').className=pop?
 var shieldToastTimer=null;
 function showShieldToast(remaining){var toast=el('shieldToast');el('shieldToastText').textContent=tr('shieldText',{n:remaining});toast.classList.add('show');if(shieldToastTimer)clearTimeout(shieldToastTimer);shieldToastTimer=setTimeout(function(){toast.classList.remove('show');},1900);}
 function update(){
- saveRecord();record=soloBest[mode]||record;el('score').textContent=score;el('left').textContent=Math.max(0,mineTotal-flags);el('record').textContent=tr('record',{n:record});el('levelPill').textContent=tr('level',{level:level,n:mineTotal});
+ saveRecord();record=soloBest[mode]||record;el('score').textContent=score;el('left').textContent=Math.max(0,mineTotal-flags);el('record').textContent=tr('record',{n:record});el('levelPill').textContent=language==='en'?'LEVEL '+level:'LEVEL '+level+' · 지뢰 '+mineTotal+'개';
  el('lives').textContent=(mode==='easy'?'❤️'.repeat(lives)+'🖤'.repeat(2-lives):tr('none')); el('hints').textContent=hints;
  el('flagBtn').textContent=tr(flagMode?'flagOn':'flagOff');el('flagBtn').classList.toggle('active',flagMode);
  el('hintBtn').textContent=tr('hintBtn',{n:hints});el('hintBtn').disabled=hints<=0||ended;
@@ -174,7 +304,7 @@ function makeBoard(first){
  for(var m=0;m<mineTotal;m++){var at=Math.floor(Math.random()*pool.length);cells[pool.splice(at,1)[0]].mine=true;}
  var safe=[];for(var s=0;s<SIZE;s++)if(!cells[s].mine&&protectedCells.indexOf(s)<0)safe.push(s);
  for(var g=0;g<GOLD_COUNT;g++){var gi=Math.floor(Math.random()*safe.length),goldCell=cells[safe.splice(gi,1)[0]];goldCell.gold=true;goldCell.mega=(g===0 && Math.random()<0.35);}
- calculate();started=true;
+ calculate();started=true;cgGameplayStart();
 }
 function draw(){
  var out='';
@@ -217,7 +347,7 @@ function checkWin(){
  }
 }
 function finish(win){
- ended=true;won=win;if(win)saveCompletedLevel(mode,level);if(!win)cells.forEach(function(c){if(c.mine)c.open=true;});
+ cgGameplayStop();ended=true;won=win;if(win)saveCompletedLevel(mode,level);if(!win)cells.forEach(function(c){if(c.mine)c.open=true;});
  saveRecord();if(soloCloudReady)saveSoloCloud(mode);draw();
  el('endTitle').textContent=win?tr('winTitle',{n:level}):(mode==='challenge'?tr('loseChallenge'):tr('loseEasy'));
  el('endText').innerHTML=win
@@ -249,6 +379,7 @@ function reset(keepScore){
 function nextLevel(){
  if(ended && won){level++;reset(true);}
  else{reset(false);}
+ cgGameplayStart();
 }
 function useHint(){if(ended||hints<=0)return;if(!started){makeBoard(27);reveal(27);}var candidates=[];for(var i=0;i<SIZE;i++)if(!cells[i].mine&&!cells[i].open&&!cells[i].flag)candidates.push(i);if(!candidates.length){checkWin();return;}candidates.sort(function(a,b){return cells[a].number-cells[b].number;});var zeros=candidates.filter(function(i){return cells[i].number===0;}),pool=zeros.length?zeros:candidates,pick=pool[Math.floor(Math.random()*Math.min(4,pool.length))];hints--;hinted=pick;reveal(pick);draw();update();checkWin();}
 el('flagBtn').addEventListener('click',function(){if(ended)return;flagMode=!flagMode;update();message(tr(flagMode?'msgFlag':'msgOpen'));});
@@ -276,8 +407,8 @@ if(!restoreSoloState(mode)){level=Math.min(100,getCompletedLevel(mode)+1);reset(
  function dt(k){var lang=document.documentElement.lang==='en'?'en':'ko';return duelWords[lang][k]||duelWords.ko[k]||k;}
  function translateExistingDuelText(node){if(!node||!node.textContent)return;var old=node.textContent;var keys=Object.keys(duelWords.ko);for(var i=0;i<keys.length;i++){var k=keys[i];var ko=duelWords.ko[k],en=duelWords.en[k];if(typeof ko==='string'&&old.indexOf(ko)===0){node.textContent=dt(k)+old.slice(ko.length);return;}if(typeof en==='string'&&old.indexOf(en)===0){node.textContent=dt(k)+old.slice(en.length);return;}}}
  function applyDuelLanguage(){var ids={quickMatchBtn:'quickMatch',cancelQuickMatchBtn:'cancelQuickMatch',createRoomBtn:'create',joinRoomBtn:'join',copyCodeBtn:'copy',confirmJoinBtn:'joinConfirm',leaveDuelBtn:'leave'};var fb=document.getElementById('duelFlagBtn');if(fb)fb.textContent=dt(duelFlagMode?'flagOn':'flagOff');Object.keys(ids).forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=dt(ids[id]);});var ph=document.getElementById('roomCodeInput');if(ph)ph.placeholder=dt('codePlaceholder');var invite=document.querySelector('#inviteArea div');if(invite)invite.textContent=dt('inviteHelp');var stats=document.querySelectorAll('#duelArea .stats .stat span');['mySafe','otherSafe','mineCount','target'].forEach(function(k,i){if(stats[i])stats[i].textContent=dt(k);});var pill=document.querySelector('#duelArea .pill');if(pill)pill.textContent=dt('challenge');var help=document.querySelector('#duelArea .help');if(help)help.textContent=dt('boardHelp');var label=document.getElementById('duelBoardLabel');translateExistingDuelText(label);translateExistingDuelText(status);translateExistingDuelText(document.getElementById('duelOpponent'));if(label&&!roomId)label.textContent=dt('boardWaiting');if(status&&(!roomId))status.textContent=dt('statusInit');updateDuelResultText();render();}
- window.addEventListener('minepop-language-change',applyDuelLanguage);
- var cfg={apiKey:'AIzaSyDgOjxc303OvejBWq4pcQUXmserWKQw-v0',authDomain:'mine-pop.firebaseapp.com',projectId:'mine-pop',storageBucket:'mine-pop.firebasestorage.app',messagingSenderId:'180359610679',appId:'1:180359610679:web:13b425f79603ac00401ab2'};
+ window.addEventListener('minepop-language-change',function(){applyDuelLanguage();if(window.updateMinePopPrivacyNotice)window.updateMinePopPrivacyNotice();});
+ var cfg={apiKey:'AIzaSyDgOjxc303OvejBWq4pcQUXmserWKQw-v0',authDomain:'mine-pop.web.app',projectId:'mine-pop',storageBucket:'mine-pop.firebasestorage.app',messagingSenderId:'180359610679',appId:'1:180359610679:web:13b425f79603ac00401ab2'};
  var duelResultShown=false,duelResultLoading=false,queueUnsub=null,quickMatching=false;
  var status=document.getElementById('duelStatus'),board=document.getElementById('duelBoard'),codeBox=document.getElementById('inviteArea'),joinBox=document.getElementById('joinArea');
  var auth=null,db=null,functions=null,uid=null,roomId=null,roomRef=null,roomUnsub=null,playersUnsub=null,playersWatchingUid=null,seed=0,host=false,active=false,finished=false,opened=new Set(),duelFlags=new Set(),duelFlagMode=false,mines=new Set(),gold=new Set(),cells=[],otherOpened=0,playerDocs={},busy=false,finishRequestSent=false,currentRound=1,rematchStarting=false,rematchRequested=false,opponentRematchRequested=false;
@@ -513,6 +644,6 @@ if(!restoreSoloState(mode)){level=Math.min(100,getCompletedLevel(mode)+1);reset(
  applyDuelLanguage();
 })();
 </script><script>
-if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(err){ console.log('오프라인 설치 준비 실패', err); }); }); }
+
 </script>
 </body></html>
